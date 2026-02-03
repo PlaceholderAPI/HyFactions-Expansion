@@ -14,6 +14,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.awt.*;
 import java.text.DecimalFormat;
+import java.util.Optional;
+import java.util.UUID;
 
 public class HyFactionsExpansion extends PlaceholderExpansion implements Relational {
     private static final DecimalFormat TWO_DECIMAL = new DecimalFormat("0.00");
@@ -68,17 +70,13 @@ public class HyFactionsExpansion extends PlaceholderExpansion implements Relatio
             case "player_has_faction":
                 return PlaceholderAPI.booleanValue(factionInfo.hasFaction());
             case "player_faction":
-                return factionInfo.getFactionName();
+                return Optional.ofNullable(factionInfo.getFactionName()).orElse("");
             case "player_faction_id":
-                return factionInfo.getFactionId().toString();
+                return Optional.ofNullable(factionInfo.getFactionId()).map(UUID::toString).orElse("");
             case "player_faction_rank":
-                return factionInfo.getRank();
+                return Optional.ofNullable(factionInfo.getRank()).orElse("");
             case "player_power":
                 return String.valueOf(CLAIM_MANAGER.getPlayerNameTracker().getPlayerPower(player.getUuid()));
-        }
-
-        if (factionInfo.getFactionId() == null) {
-            return null;
         }
 
         final PartyInfo party = CLAIM_MANAGER.getPartyFromPlayer(player.getUuid());
@@ -120,6 +118,8 @@ public class HyFactionsExpansion extends PlaceholderExpansion implements Relatio
                     return twoDec(faction.getHomeY());
                 case "faction_home_z":
                     return twoDec(faction.getHomeZ());
+                case "faction_home_coords":
+                    return twoDec(faction.getHomeX()) + " " + twoDec(faction.getHomeY()) + " " + twoDec(faction.getHomeZ());
                 case "faction_home_yaw":
                     return twoDec(faction.getHomeYaw());
                 case "faction_home_pitch":
@@ -140,6 +140,12 @@ public class HyFactionsExpansion extends PlaceholderExpansion implements Relatio
                     return String.valueOf(faction.getMembers().length);
                 case "faction_relations":
                     return String.valueOf(faction.getRelations().size());
+                case "faction_allies":
+                    return String.valueOf(faction.getRelations().values().stream().filter("ally"::equals).count());
+                case "faction_neutrals":
+                    return String.valueOf(faction.getRelations().values().stream().filter("neutral"::equals).count());
+                case "faction_enemies":
+                    return String.valueOf(faction.getRelations().values().stream().filter("enemy"::equals).count());
                 case "faction_claims":
                     return String.valueOf(CLAIM_MANAGER.getAmountOfClaims(faction));
                 case "faction_total_power":
